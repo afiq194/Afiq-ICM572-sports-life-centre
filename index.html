@@ -106,7 +106,8 @@
 <script src="js/core.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/legal.js"></script>
-<script>(async function () {
+<script>
+(async function () {
   await SLC.seed();
   const $ = id => document.getElementById(id);
   const msg = (text, type) => { $('authMsg').innerHTML = text ? '<div class="alert alert-' + (type || 'danger') + ' py-2 small mb-0">' + text + '</div>' : ''; };
