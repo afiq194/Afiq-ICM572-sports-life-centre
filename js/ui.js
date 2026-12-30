@@ -1,9 +1,7 @@
-/* Sports Life Centre - shared UI helpers: toasts, modals, avatar and product drawings. */
 window.UI = (function () {
   const D = window.SLC_DATA;
   const esc = s => SLC.esc(s);
 
-  /* ---------- toasts ---------- */
   function toast(msg, type, icon) {
     let stack = document.querySelector('.toast-stack');
     if (!stack) { stack = document.createElement('div'); stack.className = 'toast-stack'; stack.setAttribute('aria-live', 'polite'); document.body.appendChild(stack); }
@@ -15,7 +13,6 @@ window.UI = (function () {
     setTimeout(() => { t.style.transition = 'opacity .3s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, type === 'error' ? 4200 : 3200);
   }
 
-  /* ---------- modal ---------- */
   let modalEl, modalObj;
   function ensureModal() {
     if (modalEl) return;
@@ -47,12 +44,12 @@ window.UI = (function () {
       const f = modalEl.querySelector('.modal-footer');
       f.innerHTML = o.footer || ''; f.style.display = o.footer ? '' : 'none';
     };
-    // If the previous pop-up is still closing, wait for it, otherwise Bootstrap ignores the new one.
+
     if (hiding) { fill(); pendingShow = () => { modalObj.show(); if (o.onShow) setTimeout(() => o.onShow(modalEl), 0); }; return handle; }
     const already = modalEl.classList.contains('show');
     fill();
     modalObj.show();
-    if (already) modalEl.focus(); // content was swapped inside an open pop-up: keep keyboard focus (Esc, Tab) inside it
+    if (already) modalEl.focus();
     if (o.onShow) setTimeout(() => o.onShow(modalEl), 0);
     return handle;
   }
@@ -63,7 +60,7 @@ window.UI = (function () {
       const m = modal({ title, body: '<p class="mb-0">' + msg + '</p>',
         footer: '<button class="btn btn-soft" data-bs-dismiss="modal">Cancel</button><button class="btn ' + (danger ? 'btn-danger' : 'btn-pink') + '" id="cfOk">' + (okLabel || 'Confirm') + '</button>' });
       m.el.querySelector('#cfOk').onclick = () => { answered = true; m.hide(); resolve(true); };
-      // listen for "closed" only once this dialog is actually on screen
+
       m.el.addEventListener('shown.bs.modal', function s() {
         m.el.removeEventListener('shown.bs.modal', s);
         m.el.addEventListener('hidden.bs.modal', function h() { m.el.removeEventListener('hidden.bs.modal', h); if (!answered) resolve(false); });
@@ -71,9 +68,6 @@ window.UI = (function () {
     });
   }
 
-  /* ---------- reward celebrations ----------
-     Celebrations use their own modal and wait until any normal modal (checkout, confirm, receipt)
-     has been closed for a moment, so two pop-ups never fight over the screen. */
   const queue = [];
   let showing = false, celEl = null, celObj = null, appOpen = false, lastClosed = 0;
   function celebrate(title, html, icon) {
@@ -100,7 +94,6 @@ window.UI = (function () {
     if (ev.type === 'milestone') toast('Milestone reward: ' + esc(ev.milestone.label), 'reward', 'fa-flag-checkered');
   });
 
-  /* ---------- drawings ---------- */
   function jersey(id) { return D.JERSEYS.find(j => j.id === id) || D.JERSEYS[0]; }
   function racketColor(id) { return (D.RACKETS.find(r => r.id === id) || D.RACKETS[0]).color; }
   function hairPath(style, color) {
@@ -110,7 +103,7 @@ window.UI = (function () {
     if (style === 'bun') return '<circle cx="60" cy="31" r="10" fill="' + color + '"/>' + base;
     return base;
   }
-  // Returns an SVG of the 2D athlete avatar. a = { hair, hairColor, skin, jersey, racket }
+
   function avatar(a, opts) {
     a = Object.assign({ hair: 'short', hairColor: '#1e2a44', skin: '#f6d5b8', jersey: 'pink', racket: 'std' }, a || {});
     const j = jersey(a.jersey); const rc = racketColor(a.racket);
@@ -119,18 +112,18 @@ window.UI = (function () {
     const golden = a.racket === 'golden' ? '<circle cx="104" cy="44" r="24" fill="#f1c40f" opacity=".25"/>' : '';
     return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Athlete avatar">' +
       (head ? '' : golden +
-      // racket
+
       '<g transform="rotate(14 104 50)"><rect x="101.5" y="66" width="5" height="44" rx="2" fill="#333"/><rect x="100.5" y="96" width="7" height="20" rx="3" fill="' + (a.racket === 'golden' ? '#b8860b' : '#1e2a44') + '"/>' +
       '<ellipse cx="104" cy="46" rx="14" ry="20" fill="rgba(255,255,255,.35)" stroke="' + rc + '" stroke-width="4"/>' +
       '<path d="M96 36 H112 M94 44 H114 M94 52 H114 M96 60 H112 M100 28 V64 M104 26 V66 M108 28 V64" stroke="#fff" stroke-width=".8" opacity=".8"/></g>') +
-      // body
+
       '<path d="M28 140 L32 104 Q60 88 88 104 L92 140Z" fill="' + j.a + '"/>' +
       '<path d="M50 94 L60 108 L70 94" fill="none" stroke="' + j.b + '" stroke-width="4"/>' +
       '<rect x="56" y="112" width="8" height="18" rx="2" fill="' + j.b + '" opacity=".85"/>' +
       '<path d="M88 104 Q98 108 100 112" stroke="' + a.skin + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
       '<path d="M32 104 Q22 116 24 132" stroke="' + a.skin + '" stroke-width="8" stroke-linecap="round" fill="none"/>' +
       '<rect x="54" y="80" width="12" height="14" rx="4" fill="' + a.skin + '"/>' +
-      // head
+
       '<circle cx="60" cy="62" r="23" fill="' + a.skin + '"/>' +
       '<circle cx="51" cy="64" r="2.6" fill="#1e2a44"/><circle cx="69" cy="64" r="2.6" fill="#1e2a44"/>' +
       '<path d="M52 73 Q60 79 68 73" stroke="#1e2a44" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
@@ -144,7 +137,7 @@ window.UI = (function () {
     const r = Math.max(0, Math.min(255, (n >> 16) + amt)), g = Math.max(0, Math.min(255, ((n >> 8) & 255) + amt)), b = Math.max(0, Math.min(255, (n & 255) + amt));
     return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
-  // Simple vector drawing for each product category (no photos needed)
+
   function productArt(p) {
     const c = p.color || '#e8457a', d = shade(c, -40);
     let g = '';
@@ -182,9 +175,6 @@ window.UI = (function () {
     return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(p.name) + '">' + g + '</svg>';
   }
 
-  /* Product photo: uses a photo when one exists, otherwise the vector drawing.
-     Photos come from (1) an upload by the admin (saved in this browser) or
-     (2) a file in the images/ folder named after the product id, e.g. images/r1.jpg. */
   let missing; try { missing = new Set(JSON.parse(sessionStorage.getItem('slc_nophoto') || '[]')); } catch (e) { missing = new Set(); }
   window.__slcNoPhoto = function (img) {
     const id = img.getAttribute('data-pid'); missing.add(id);

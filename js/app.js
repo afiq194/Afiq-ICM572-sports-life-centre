@@ -1,4 +1,3 @@
-/* Sports Life Centre - app shell: router, sidebar, cart and checkout. */
 (async function () {
   await SLC.seed();
   const s = SLC.session();
@@ -7,7 +6,6 @@
   const esc = SLC.esc;
   const D = SLC.D;
 
-  // [route, label, icon, membersOnly] ; ['sep', heading] starts a group
   const MEMBER_NAV = [
     ['sep', 'Shop'],
     ['shop', 'Shop Gear', 'fa-bag-shopping'],
@@ -34,7 +32,6 @@
     ['help', 'Help & Store Info', 'fa-circle-question']
   ];
 
-  /* ---------- sidebar ---------- */
   function renderSidebar() {
     const u = SLC.currentUser(); const p = SLC.profile();
     const nav = SLC.isAdmin() ? ADMIN_NAV : MEMBER_NAV;
@@ -76,7 +73,6 @@
     $('cartDot').style.display = SLC.cartCount() ? '' : 'none';
   }
 
-  /* ---------- router ---------- */
   function currentRoute() { return (location.hash || '').replace('#', '').split('?')[0] || (SLC.isAdmin() ? 'admin' : 'shop'); }
   function render(quiet) {
     let route = currentRoute();
@@ -96,7 +92,7 @@
   }
   window.APP = { render, renderSidebar, openCart, checkout, refresh: renderSidebar };
   window.addEventListener('hashchange', () => render());
-  // Live sync: when another tab of this browser changes the data, refresh this tab too.
+
   let syncTimer = null;
   window.addEventListener('storage', e => {
     if (e.key && !e.key.startsWith('slc_')) return;
@@ -109,7 +105,7 @@
       if (!busy) { const y = window.scrollY; render(true); window.scrollTo(0, y); }
     }, 300);
   });
-  // links inside modals / the cart: close the overlay first, then navigate
+
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-go]'); if (!a) return;
     e.preventDefault();
@@ -133,12 +129,10 @@
   $('backdrop').onclick = () => { $('sidebar').classList.remove('open'); $('backdrop').classList.remove('show'); };
   $('waFab').href = 'https://wa.me/' + D.SHOP.whatsapp + '?text=' + encodeURIComponent('Hi Sports Life Centre, I have a question about ');
 
-  // live countdowns: any element with data-countdown="<ISO time>"
   setInterval(() => {
     document.querySelectorAll('[data-countdown]').forEach(n => { n.textContent = UI.countdownText(new Date(n.dataset.countdown) - Date.now()); });
   }, 1000);
 
-  /* ---------- cart ---------- */
   const cartCanvas = new bootstrap.Offcanvas($('cartCanvas'));
   $('cartBtn').onclick = openCart;
   function openCart() { renderCart(); cartCanvas.show(); }
@@ -168,7 +162,6 @@
     $('goCheckout').onclick = () => { cartCanvas.hide(); setTimeout(checkout, 250); };
   }
 
-  /* ---------- checkout ---------- */
   const PAYMENTS = [
     ['FPX Online Banking', 'fa-building-columns'], ['Touch \'n Go eWallet', 'fa-wallet'], ['GrabPay', 'fa-mobile-screen'], ['Boost', 'fa-bolt'], ['Cash at store', 'fa-money-bill']
   ];

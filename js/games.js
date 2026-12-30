@@ -1,13 +1,9 @@
-/* Sports Life Centre - games: Smash Master (canvas), Trivia, Shuttler Storyline, Spin the Wheel. */
 window.GAMES = (function () {
   const D = SLC.D;
   const esc = SLC.esc;
   const refresh = () => APP.renderSidebar();
   const midnight = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.toISOString(); };
 
-  /* =====================================================================
-     SMASH MASTER
-     ===================================================================== */
   function smash(el) {
     const p = SLC.profile();
     const earnedToday = p.smash.date === SLC.isoDate() ? p.smash.earned : 0;
@@ -48,7 +44,7 @@ window.GAMES = (function () {
 
     function step(now) {
       const dt = Math.min(2, (now - st.last) / 16.67); st.last = now;
-      // racket keyboard control
+
       if (keys.ArrowLeft) st.racketX -= 9 * dt; if (keys.ArrowRight) st.racketX += 9 * dt;
       st.racketX = Math.max(st.racketW / 2, Math.min(W - st.racketW / 2, st.racketX));
       const s = st.shuttle; const g = 0.12 * st.mult;
@@ -56,14 +52,14 @@ window.GAMES = (function () {
       s.trail.push({ x: s.x, y: s.y }); if (s.trail.length > 10) s.trail.shift();
       if (s.x < 10) { s.x = 10; s.vx = Math.abs(s.vx); } if (s.x > W - 10) { s.x = W - 10; s.vx = -Math.abs(s.vx); }
       if (s.y < 12) { s.y = 12; s.vy = Math.abs(s.vy) * .6; }
-      // racket hit
+
       const ry = H - 34;
       if (s.vy > 0 && s.y >= ry - 10 && s.y <= ry + 12 && Math.abs(s.x - st.racketX) <= st.racketW / 2 + 8) {
         const off = (s.x - st.racketX) / (st.racketW / 2);
         s.vy = -(8.6 + Math.random() * 1.2); s.vx = off * 5.5 + (Math.random() - .5);
         s.y = ry - 11; st.score += 1; burst(s.x, ry, '#e8457a');
       }
-      // targets
+
       st.targets.forEach((t, i) => {
         t.x += t.vx * dt * (0.8 + st.mult * .4);
         if (t.x < t.r + 10 || t.x > W - t.r - 10) t.vx *= -1;
@@ -76,14 +72,14 @@ window.GAMES = (function () {
           s.vy = Math.abs(s.vy) * .5 + 1;
         }
       });
-      // surprise drops
+
       if (now > st.nextDrop && st.coins < 25) { st.drops.push({ x: 40 + Math.random() * (W - 80), y: -10, vy: 2 + Math.random() }); st.nextDrop = now + 7000 + Math.random() * 5000; }
       st.drops = st.drops.filter(d => {
         d.y += d.vy * dt;
         if (d.y >= ry - 10 && d.y <= ry + 10 && Math.abs(d.x - st.racketX) <= st.racketW / 2) { st.coins += 5; st.parts.push({ x: d.x, y: d.y, vx: 0, vy: -1, life: 40, text: '+5 coins', color: '#d4a72c' }); return false; }
         return d.y < H + 20;
       });
-      // miss
+
       if (s.y > H + 20) {
         st.lives--; st.combo = 1; burst(s.x, H - 10, '#d63a3a');
         if (st.lives <= 0) return gameOver();
@@ -107,7 +103,7 @@ window.GAMES = (function () {
     }
     function draw() {
       ctx.clearRect(0, 0, W, H);
-      // court
+
       const grd = ctx.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, st && st.flash > 0 ? '#fde3ec' : '#efe3b9'); grd.addColorStop(1, '#d9c78d');
       ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
       if (st && st.flash > 0) st.flash--;
@@ -115,24 +111,24 @@ window.GAMES = (function () {
       ctx.strokeRect(20, 20, W - 40, H - 40); ctx.beginPath(); ctx.moveTo(W / 2, 20); ctx.lineTo(W / 2, H - 20); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(20, 230); ctx.lineTo(W - 20, 230); ctx.setLineDash([6, 6]); ctx.stroke(); ctx.setLineDash([]);
       if (!st) return;
-      // targets
+
       st.targets.forEach(t => {
         if (t.hit) return;
         ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fillStyle = t.gold ? '#f1c40f' : '#e8457a'; ctx.fill();
         ctx.beginPath(); ctx.arc(t.x, t.y, t.r * .62, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
         ctx.beginPath(); ctx.arc(t.x, t.y, t.r * .3, 0, Math.PI * 2); ctx.fillStyle = t.gold ? '#f1c40f' : '#1e2a44'; ctx.fill();
       });
-      // drops
+
       st.drops.forEach(d => { ctx.beginPath(); ctx.arc(d.x, d.y, 10, 0, Math.PI * 2); ctx.fillStyle = '#d4a72c'; ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('C', d.x, d.y + 4); });
-      // trail + shuttle
+
       const s = st.shuttle;
       s.trail.forEach((t, i) => { ctx.beginPath(); ctx.arc(t.x, t.y, 2 + i * .3, 0, Math.PI * 2); ctx.fillStyle = 'rgba(232,69,122,' + (i / 30) + ')'; ctx.fill(); });
       drawShuttle(s.x, s.y, s.vx, s.vy);
-      // racket (slider)
+
       const ry = H - 34;
       ctx.fillStyle = '#1e2a44'; ctx.beginPath(); ctx.roundRect(st.racketX - st.racketW / 2, ry, st.racketW, 12, 6); ctx.fill();
       ctx.fillStyle = '#e8457a'; ctx.beginPath(); ctx.roundRect(st.racketX - st.racketW / 2 + 6, ry + 3, st.racketW - 12, 6, 3); ctx.fill();
-      // particles
+
       st.parts.forEach(pt => {
         if (pt.text) { ctx.globalAlpha = pt.life / 40; ctx.fillStyle = pt.color || '#e8457a'; ctx.font = 'bold 18px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(pt.text, pt.x, pt.y); ctx.globalAlpha = 1; }
         else { ctx.globalAlpha = pt.life / 30; ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, 4, 4); ctx.globalAlpha = 1; }
@@ -166,9 +162,6 @@ window.GAMES = (function () {
     draw();
   }
 
-  /* =====================================================================
-     TRIVIA CHALLENGE
-     ===================================================================== */
   function trivia(el) {
     const p = SLC.profile();
     const qs = SLC.todaysTrivia();
@@ -180,7 +173,7 @@ window.GAMES = (function () {
           (a === q.c ? '<span class="text-success"><i class="fa-solid fa-check"></i> ' : '<span class="text-danger"><i class="fa-solid fa-xmark"></i> Your answer: ' + esc(q.a[a] == null ? '-' : q.a[a]) + ' · ') + 'Correct: ' + esc(q.a[q.c]) + '</span><div class="small2 text-muted2">' + esc(q.why) + '</div></div></div>'; }).join('') + '</div>';
       return;
     }
-    // resume a quiz that was started today
+
     const partial = p.trivia.partial && p.trivia.partial.date === today ? p.trivia.partial.answers : [];
     let i = partial.length; const answers = partial.slice();
     function show() {
@@ -209,9 +202,6 @@ window.GAMES = (function () {
     if (i >= 5) finish(); else show();
   }
 
-  /* =====================================================================
-     SHUTTLER STORYLINE
-     ===================================================================== */
   function story(el) {
     const p = SLC.profile(); const lv = SLC.levelInfo(p.xp).level;
     const S = p.story;
@@ -249,7 +239,7 @@ window.GAMES = (function () {
     el.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => {
       const pp = SLC.profile(); const n = +b.dataset.ch;
       if (pp.story.chapter !== n) { pp.story.chapter = n; pp.story.step = (n === 1 || pp.story.mentor) ? 0 : 0; pp.story.twist = null; }
-      if (n === 1 && pp.story.mentor && pp.story.step === 0 && pp.story.done[1]) pp.story.step = 1; // replay keeps your mentor
+      if (n === 1 && pp.story.mentor && pp.story.step === 0 && pp.story.done[1]) pp.story.step = 1;
       save(pp);
     });
     el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
@@ -289,9 +279,6 @@ window.GAMES = (function () {
     };
   }
 
-  /* =====================================================================
-     SPIN THE SHUTTLECOCK WHEEL
-     ===================================================================== */
   let wheelRot = 0;
   function spin(el) {
     const p = SLC.profile(); const st = SLC.spinState(p);
@@ -306,7 +293,7 @@ window.GAMES = (function () {
     D.WHEEL.forEach((w, i) => {
       const a0 = -Math.PI / 2 + i * seg, a1 = a0 + seg;
       ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, 300, a0, a1); ctx.closePath(); ctx.fillStyle = w.color; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.stroke();
-      // labels on the left half are flipped so they are never upside down
+
       const mid = a0 + seg / 2; const left = Math.cos(mid) < 0;
       ctx.save(); ctx.translate(c, c); ctx.rotate(left ? mid + Math.PI : mid); ctx.textAlign = left ? 'left' : 'right'; ctx.fillStyle = w.type === 'legend' ? '#f1c40f' : '#1e2a44'; ctx.font = 'bold 30px Outfit, sans-serif'; ctx.fillText(w.label, left ? -280 : 280, 10); ctx.restore();
     });

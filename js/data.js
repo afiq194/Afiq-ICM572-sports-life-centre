@@ -1,5 +1,3 @@
-/* Sports Life Centre - static data (catalogue, rewards, game content).
-   Everything that changes at runtime (stock, orders, profiles) lives in localStorage; see core.js. */
 window.SLC_DATA = (function () {
   const CATEGORIES = [
     { id: 'racket', label: 'Rackets', icon: 'fa-table-tennis-paddle-ball' },
@@ -12,7 +10,6 @@ window.SLC_DATA = (function () {
 
   const SKILLS = { beginner: 'Beginner', intermediate: 'Intermediate', pro: 'Professional', all: 'All levels' };
 
-  // Seed inventory. price in RM. Daily flash deals are picked automatically in core.js.
   const PRODUCTS = [
     { id: 'r1', name: 'YONEX Astrox 99 Pro', brand: 'Yonex', category: 'racket', skill: 'pro', price: 789, stock: 6, color: '#c0392b', desc: 'Head-heavy power racket for steep, attacking smashes. 4U / G5, max tension 28 lbs.' },
     { id: 'r2', name: 'YONEX Nanoflare 800 Pro', brand: 'Yonex', category: 'racket', skill: 'pro', price: 699, stock: 4, color: '#2c3e8f', desc: 'Head-light speed racket for fast drives and quick defence. 4U / G5.' },
@@ -42,7 +39,6 @@ window.SLC_DATA = (function () {
   const SHOE_SIZES = ['UK 5', 'UK 6', 'UK 7', 'UK 8', 'UK 9', 'UK 10'];
   const APPAREL_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 
-  // Stringing service
   const LABOUR_FEE = 15;
   const STRINGS = [
     { id: 'bg65', name: 'Yonex BG65', price: 22, note: 'Durable all-rounder' },
@@ -55,7 +51,6 @@ window.SLC_DATA = (function () {
   ];
   const TENSION_GUIDE = { beginner: '18-22 lbs', intermediate: '23-26 lbs', pro: '27-30+ lbs' };
 
-  // Athlete levels by lifetime XP (= points ever earned)
   const LEVELS = [0, 200, 400, 650, 950, 1300, 1700, 2200, 2800];
   const TITLES = ['Rookie', 'Rookie', 'Amateur', 'Amateur', 'Pro Player', 'Pro Player', 'Court Legend', 'Court Legend', 'Court Master'];
   const MILESTONES = [
@@ -64,7 +59,6 @@ window.SLC_DATA = (function () {
     { level: 7, coins: 300, unlock: 'title:Court Legend', label: '"Court Legend" title + 300 SLC Coins' }
   ];
 
-  // Points redemption store
   const REDEMPTIONS = [
     { id: 'grip', cost: 50, label: 'Free Super Tac Grip', desc: 'A free Super Tac Grip (3 pcs) added to your next order.', kind: 'grip', icon: 'fa-hand-holding' },
     { id: 'pct10', cost: 100, label: '10% Storewide Discount', desc: '10% off your whole cart at checkout.', kind: 'pct', value: 10, icon: 'fa-percent' },
@@ -90,7 +84,6 @@ window.SLC_DATA = (function () {
     { id: 'critic', name: 'Shop Critic', desc: 'Sent feedback to the Sports Life Centre team.', icon: 'fa-comment-dots' }
   ];
 
-  // Avatar options
   const HAIR_STYLES = [
     { id: 'short', label: 'Short' },
     { id: 'spiky', label: 'Spiky' },
@@ -121,7 +114,6 @@ window.SLC_DATA = (function () {
     { id: 'retro', label: 'Retro Wooden', level: 5, how: 'Reach Level 5' }
   ];
 
-  // Rare gear bought with SLC Coins (virtual collectibles shown in the Kit Bag)
   const RARE_GEAR = [
     { id: 'rg1', name: 'YONEX Astrox 100ZZ Sapphire', cost: 600, icon: 'fa-table-tennis-paddle-ball', color: '#1f5fbf', rarity: 'Epic' },
     { id: 'rg2', name: 'Yonex Aerus Z Pearl Shoes', cost: 450, icon: 'fa-shoe-prints', color: '#f8c8dc', rarity: 'Epic' },
@@ -168,7 +160,6 @@ window.SLC_DATA = (function () {
     { q: 'In doubles, which service line marks the back of the service box?', a: ['Back boundary line', 'Long service line for doubles', 'Centre line', 'Short service line'], c: 1, why: 'In doubles the long service line is 0.76 m inside the back boundary.' }
   ];
 
-  // Shuttler Storyline. Effects change Power / Control / Speed.
   const STORY = {
     1: {
       title: 'Chapter 1: First Day at the Club',
@@ -232,7 +223,6 @@ window.SLC_DATA = (function () {
     }
   };
 
-  // Leaderboard community players (fictional local players, not real athletes)
   const BOTS = [
     { name: 'SmashKing99', xp: 5000, avatar: { hair: 'spiky', hairColor: '#1e2a44', skin: '#e0ac7e', jersey: 'navy', racket: 'red' }, gear: ['YONEX Astrox 99 Pro', 'YONEX Power Cushion Aerus Z', 'Yonex BG80 @ 29 lbs'] },
     { name: 'KelantanFalcon', xp: 4000, avatar: { hair: 'short', hairColor: '#1e2a44', skin: '#b97a4f', jersey: 'tiger', racket: 'blue' }, gear: ['YONEX Nanoflare 800 Pro', 'Victor P9200 Court Shoes', 'Yonex Exbolt 63 @ 28 lbs'] },

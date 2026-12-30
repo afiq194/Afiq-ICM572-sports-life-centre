@@ -1,10 +1,7 @@
-/* Sports Life Centre - core logic: storage, accounts, profile & rewards, shop, orders.
-   Data is stored in the browser (localStorage), so each browser has its own copy. */
 window.SLC = (function () {
   const D = window.SLC_DATA;
   const VERSION = 2;
 
-  /* ---------- small helpers ---------- */
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
@@ -29,13 +26,11 @@ window.SLC = (function () {
   function rand4() { return Math.random().toString(36).slice(2, 6).toUpperCase(); }
   function uid(prefix) { return (prefix || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-  /* ---------- storage ---------- */
   function get(key, def) {
     try { const v = localStorage.getItem(key); return v == null ? def : JSON.parse(v); } catch (e) { return def; }
   }
   function set(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 
-  /* ---------- password hashing (salted SHA-256, Web Crypto) ---------- */
   async function sha256(text) {
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -45,7 +40,6 @@ window.SLC = (function () {
     return Object.assign({ username, salt, hash: await sha256(salt + password), role: 'member', createdAt: new Date().toISOString() }, extra);
   }
 
-  /* ---------- seed demo data ---------- */
   function defaultProfile() {
     return {
       points: 0, coins: 50, xp: 0, badges: {},
@@ -68,7 +62,7 @@ window.SLC = (function () {
     const users = {};
     users.jay = await makeAccount('jay', '123', { name: 'Jay', email: 'jay@athlete.com', phone: '012-345 6789' });
     users.admin = await makeAccount('admin', 'admin123', { name: 'SLC Admin', email: 'admin@sportslife.my', role: 'admin' });
-    // keep accounts people registered themselves before a reset, but not their data
+
     Object.keys(keep).forEach(u => { if (!users[u]) users[u] = keep[u]; });
     set('slc_users', users);
     set('slc_products', D.PRODUCTS.map(p => Object.assign({}, p)));
@@ -84,7 +78,6 @@ window.SLC = (function () {
     set('slc_profile_jay', jay);
     Object.keys(keep).forEach(u => { if (u !== 'jay' && u !== 'admin') set('slc_profile_' + u, defaultProfile()); });
 
-    // a few past orders so the order history and admin reports are not empty
     const P = id => D.PRODUCTS.find(p => p.id === id);
     const mk = (id, daysAgo, user, lines, status, payment) => {
       const subtotal = round2(lines.reduce((s, l) => s + l.unit * l.qty, 0));
@@ -114,7 +107,6 @@ window.SLC = (function () {
     set('slc_v', VERSION);
   }
 
-  /* ---------- session & accounts ---------- */
   function session() { try { return JSON.parse(sessionStorage.getItem('slc_session')) || null; } catch (e) { return null; } }
   function startSession(user) { sessionStorage.setItem('slc_session', JSON.stringify(user ? { user } : { guest: true })); }
   function logout() { sessionStorage.removeItem('slc_session'); location.href = 'index.html'; }
@@ -123,7 +115,6 @@ window.SLC = (function () {
   function isGuest() { const s = session(); return !!(s && s.guest); }
   function isAdmin() { const u = currentUser(); return !!(u && u.role === 'admin'); }
 
-  // Items a guest put in the cart are kept when they log in or register.
   function mergeGuestCart(username) {
     const g = get('slc_cart_guest', []); if (!g.length) return;
     const key = 'slc_cart_' + username; const c = get(key, []);
@@ -162,7 +153,6 @@ window.SLC = (function () {
     return { ok: true };
   }
 
-  /* ---------- my account (edit, password, PDPA export / delete) ---------- */
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const PHONE_RE = /^[0-9+\-\s]{9,15}$/;
   function updateAccount(f) {
@@ -195,7 +185,7 @@ window.SLC = (function () {
     const s = session(); const all = users(); const u = all[s.user];
     if (!u || u.role === 'admin') return { ok: false, msg: 'This account cannot be deleted here.' };
     if (await sha256(u.salt + password) !== u.hash) return { ok: false, msg: 'Password is incorrect.' };
-    // store records (orders, bookings) are kept for accounting but no longer show personal details
+
     const anon = x => { if (x.user === s.user) Object.assign(x, { user: null, name: 'Deleted account', email: '', phone: '' }); return x; };
     set('slc_orders', orders().map(anon)); set('slc_bookings', bookings().map(anon)); set('slc_feedback', feedback().map(anon));
     delete all[s.user]; set('slc_users', all);
@@ -204,7 +194,6 @@ window.SLC = (function () {
     return { ok: true };
   }
 
-  /* ---------- profile, levels and rewards ---------- */
   function profileKey() { const s = session(); return s && s.user ? 'slc_profile_' + s.user : null; }
   function profile() {
     const k = profileKey(); if (!k) return null;
@@ -226,7 +215,6 @@ window.SLC = (function () {
     p.activity = p.activity.slice(0, 40);
   }
 
-  // events queued for the UI (level up, badge, milestone)
   const listeners = [];
   function on(fn) { listeners.push(fn); }
   function emit(ev) { listeners.forEach(fn => { try { fn(ev); } catch (e) { console.error(e); } }); }
@@ -262,8 +250,7 @@ window.SLC = (function () {
     return true;
   }
 
-  /* ---------- daily check-in streak ---------- */
-  const STREAK_REWARD = [10, 15, 20, 25, 30, 40]; // day 1-6, day 7 = Legendary Chest
+  const STREAK_REWARD = [10, 15, 20, 25, 30, 40];
   function streakState(p) {
     const today = isoDate();
     const s = p.streak || { count: 0, last: null };
@@ -290,7 +277,6 @@ window.SLC = (function () {
     return { ok: true, day, chest, pts: day === 7 ? 50 : STREAK_REWARD[day - 1] };
   }
 
-  /* ---------- coupons ---------- */
   function newCoupon(kind, value, label, extra) {
     const prefix = { pct: 'SLC' + value, grip: 'GRIP', stringing: 'STRING', gb: 'GB' + value }[kind] || 'SLC';
     return Object.assign({ code: prefix + '-' + rand4(), kind, value, label, expires: addDays(isoDate(), D.COUPON_DAYS), used: false, createdAt: new Date().toISOString() }, extra || {});
@@ -309,13 +295,11 @@ window.SLC = (function () {
     return { ok: true, coupon: c };
   }
 
-  /* ---------- products & flash sale ---------- */
   function products() { return get('slc_products', []); }
   function saveProducts(list) { set('slc_products', list); }
   function product(id) { return products().find(p => p.id === id); }
   function flashEndsAt() { const d = new Date(); d.setHours(24, 0, 0, 0); return d; }
-  // Flash sale: 3 products get an automatic deal each day (changes at midnight).
-  // The admin can also set a fixed sale % on any product, which overrides the daily deal.
+
   const DAILY_PCTS = [20, 15, 10];
   let dailyCache = { day: null, map: {} };
   function dailyDeals() {
@@ -331,7 +315,6 @@ window.SLC = (function () {
   function price(p) { const f = flashPct(p); return f ? round2(p.price * (100 - f) / 100) : p.price; }
   function pointsFor(amount) { return Math.floor(amount / 5); }
 
-  /* ---------- cart ---------- */
   function cartKey() { const s = session(); return 'slc_cart_' + (s && s.user ? s.user : 'guest'); }
   function cart() { return get(cartKey(), []); }
   function saveCart(c) { set(cartKey(), c); emit({ type: 'cart' }); }
@@ -356,7 +339,6 @@ window.SLC = (function () {
   }
   function cartCount() { return cart().reduce((s, i) => s + i.qty, 0); }
 
-  // Works out the order total. Used by the cart preview and by placeOrder, so both always agree.
   function quote(couponCode, delivery) {
     const p = profile();
     const lines = cart().map(i => { const pr = product(i.pid); return pr && !pr.hidden ? { pid: pr.id, name: pr.name, size: i.size, qty: i.qty, unit: price(pr), list: pr.price, skill: pr.skill, stock: pr.stock } : null; }).filter(Boolean);
@@ -395,7 +377,7 @@ window.SLC = (function () {
     const email = u ? u.email : String(f.email || '').trim();
     if (!u && (!name || !/^[0-9+\-\s]{9,15}$/.test(phone))) return { ok: false, msg: 'Please enter your name and a valid phone number for guest checkout.' };
     if (f.delivery === 'delivery' && String(f.address || '').trim().length < 10) return { ok: false, msg: 'Please enter your full delivery address.' };
-    // stock check against the latest inventory
+
     const inv = products();
     const need = {};
     q.lines.forEach(l => { need[l.pid] = (need[l.pid] || 0) + l.qty; });
@@ -427,8 +409,6 @@ window.SLC = (function () {
     return { ok: true, order, rewards };
   }
 
-
-  /* ---------- notifications (shown under the bell icon) ---------- */
   function notify(username, text, link) {
     if (!username) return;
     const key = 'slc_profile_' + username;
@@ -440,7 +420,6 @@ window.SLC = (function () {
   function markNotificationsRead() { const p = profile(); if (!p) return; p.notifications.forEach(n => { n.read = true; }); saveProfile(p); }
   function unreadCount() { const p = profile(); return p ? p.notifications.filter(n => !n.read).length : 0; }
 
-  /* ---------- order & booking status (used by admin and customer) ---------- */
   const ORDER_MSG = {
     'Ready for Pickup': 'Your order {id} is ready for pickup at Sports Life Centre.',
     'Shipped': 'Your order {id} has been shipped. It should arrive in 1-5 working days.',
@@ -507,7 +486,6 @@ window.SLC = (function () {
     return { ok: true };
   }
 
-  /* ---------- product reviews (only after a completed purchase) ---------- */
   function reviews(pid) { return get('slc_reviews', []).filter(r => !pid || r.pid === pid); }
   function rating(pid) {
     const list = reviews(pid); if (!list.length) return { avg: 0, count: 0 };
@@ -535,7 +513,6 @@ window.SLC = (function () {
   }
   function deleteReview(id) { set('slc_reviews', get('slc_reviews', []).filter(r => r.id !== id)); }
 
-  /* ---------- stringing bookings ---------- */
   function bookings() { return get('slc_bookings', []); }
   function bookStringing(f) {
     const u = currentUser(); const p = profile();
@@ -569,7 +546,6 @@ window.SLC = (function () {
     return { ok: true, booking: b, isNew };
   }
 
-  /* ---------- feedback, poll, group buys ---------- */
   function feedback() { return get('slc_feedback', []); }
   function sendFeedback(f) {
     const u = currentUser();
@@ -610,7 +586,7 @@ window.SLC = (function () {
     const list = get('slc_groupbuys', []);
     let changed = false;
     list.forEach(g => {
-      // when a challenge ends (success or not) a new round starts, so the demo always has a live challenge
+
       if (new Date(g.deadline) < new Date()) {
         const def = D.GROUP_BUYS.find(x => x.id === g.id);
         g.joined = def.seedJoined; g.members = []; g.deadline = new Date(Date.now() + def.days * 86400000).toISOString(); g.round = (g.round || 1) + 1;
@@ -634,7 +610,7 @@ window.SLC = (function () {
     let unlocked = false;
     if (g.joined >= g.target) {
       unlocked = true;
-      // every logged-in member of this round gets the coupon
+
       g.members.forEach(m => {
         const key = 'slc_profile_' + m; const mp = Object.assign(defaultProfile(), get(key, {}));
         if (m === u.username) return;
@@ -648,7 +624,6 @@ window.SLC = (function () {
     return { ok: true, unlocked };
   }
 
-  /* ---------- rare gear, locker, avatar ---------- */
   function buyRare(id) {
     const p = profile(); const g = D.RARE_GEAR.find(x => x.id === id);
     if (!g || g.cost == null) return { ok: false, msg: 'This item cannot be bought.' };
@@ -673,7 +648,6 @@ window.SLC = (function () {
     return { ok: true, bought: true };
   }
 
-  /* ---------- spin wheel ---------- */
   function spinState(p) {
     const free = p.spins.lastFree !== isoDate();
     return { free, bonus: p.spins.bonus || 0, total: (free ? 1 : 0) + (p.spins.bonus || 0) };
@@ -698,7 +672,6 @@ window.SLC = (function () {
     return { ok: true, index, prize, text };
   }
 
-  /* ---------- trivia & smash ---------- */
   function seededShuffle(arr, seedStr) {
     let h = 0; for (const ch of seedStr) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     const a = arr.slice();
@@ -736,7 +709,6 @@ window.SLC = (function () {
     return { pts, best, capped: raw > pts, left: SMASH_DAILY_CAP - p.smash.earned };
   }
 
-  /* ---------- leaderboard ---------- */
   function leaderboard() {
     const all = users();
     const real = Object.keys(all).filter(u => all[u].role !== 'admin').map(u => {

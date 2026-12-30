@@ -1,4 +1,3 @@
-/* Sports Life Centre - member pages (shop, stringing, quest, locker, community, orders, feedback, help). */
 window.VIEWS = (function () {
   const D = SLC.D;
   const esc = SLC.esc;
@@ -10,9 +9,6 @@ window.VIEWS = (function () {
     '<p class="text-muted2 mx-auto" style="max-width:420px">Create a free account to earn points, unlock badges, customise your athlete and compete on the Sports Life Leaderboard. You get 100 SLC Coins when you join.</p>' +
     '<a class="btn btn-pink px-4" href="index.html?mode=register">Join Free</a> <a class="btn btn-soft" href="index.html">Log In</a></div>';
 
-  /* =====================================================================
-     SHOP
-     ===================================================================== */
   const shopState = { q: '', cat: 'all', skill: 'all', max: 800, sort: 'featured', wish: false };
   V.shop = { title: 'Shop Premium Gear', render(el) {
     const p = SLC.profile();
@@ -123,7 +119,6 @@ window.VIEWS = (function () {
     };
   }
 
-  /* ---------- product reviews ---------- */
   function reviewsHTML(pid) {
     const list = SLC.reviews(pid); const r = SLC.rating(pid); const st = SLC.reviewStatus(pid);
     return '<hr><div class="d-flex justify-content-between align-items-center mb-2"><b>Customer reviews</b>' + (r.count ? '<span>' + UI.starsRO(Math.round(r.avg)) + ' <b>' + r.avg + '</b> <span class="small text-muted2">(' + r.count + ')</span></span>' : '') + '</div>' +
@@ -155,9 +150,6 @@ window.VIEWS = (function () {
   }
   function sizeGuide(cat) { UI.modal({ title: '<i class="fa-solid fa-ruler text-pink me-2"></i>Size Guide: ' + (cat === 'shoes' ? 'Shoes' : 'Apparel'), body: sizeGuideHTML(cat), footer: '<button class="btn btn-pink" data-bs-dismiss="modal">Got it</button>' }); }
 
-  /* =====================================================================
-     STRINGING SERVICE
-     ===================================================================== */
   V.stringing = { title: 'Stringing Service', render(el) {
     const u = SLC.currentUser(); const p = SLC.profile();
     const coupons = p ? SLC.activeCoupons(p, ['stringing']) : [];
@@ -216,9 +208,6 @@ window.VIEWS = (function () {
     };
   } };
 
-  /* =====================================================================
-     PLAY (Smash Master, Trivia, Storyline, Spin Wheel) - logic in games.js
-     ===================================================================== */
   V.play = { title: 'Smash & Trivia Challenge', member: true, render(el) {
     const tab = param('tab') || 'smash';
     const tabs = [['smash', 'Smash Master', 'fa-bolt'], ['trivia', 'Trivia Challenge', 'fa-brain'], ['story', 'Shuttler Storyline', 'fa-book-open'], ['spin', 'Spin the Wheel', 'fa-dharmachakra']];
@@ -227,10 +216,6 @@ window.VIEWS = (function () {
     GAMES[tab in GAMES ? tab : 'smash'](el.querySelector('#gameArea'));
   } };
 
-  /* =====================================================================
-     QUEST DASHBOARD
-     ===================================================================== */
-  // "Getting started" checklist: shows new members (and HR testers) what to try first
   function checklistItems(u, p) {
     return [
       ['Check in today', p.streak.last === SLC.isoDate(), '#quest?tab=overview'],
@@ -342,9 +327,6 @@ window.VIEWS = (function () {
       (r.bot ? '<p class="small2 text-muted2 mt-3 mb-0">Like this build? Find these items in the Premium Gear Catalog.</p>' : '') });
   }
 
-  /* =====================================================================
-     LOCKER ROOM
-     ===================================================================== */
   let draft = null; let lockerTab = 'style'; let styleTab = 'hair';
   V.locker = { title: 'Athlete Locker Room', member: true, render(el) {
     const u = SLC.currentUser(); const p = SLC.profile(); const lv = SLC.levelInfo(p.xp);
@@ -430,9 +412,6 @@ window.VIEWS = (function () {
     if (ts) ts.onchange = () => { const pp = SLC.profile(); pp.title = ts.value || null; SLC.saveProfile(pp); V.locker.render(el); refresh(); };
   } };
 
-  /* =====================================================================
-     COMMUNITY ARENA
-     ===================================================================== */
   V.community = { title: 'Community Arena', member: true, render(el) {
     const u = SLC.currentUser(); const p = SLC.profile(); const pl = SLC.poll();
     const myVote = p.votes[pl.month];
@@ -480,9 +459,6 @@ window.VIEWS = (function () {
     });
   } };
 
-  /* =====================================================================
-     ORDERS
-     ===================================================================== */
   V.orders = { title: 'My Recent Orders', render(el) {
     const u = SLC.currentUser();
     const guestIds = JSON.parse(sessionStorage.getItem('slc_guest_orders') || '[]');
@@ -537,9 +513,6 @@ window.VIEWS = (function () {
   }
   V.orderDetail = orderDetail;
 
-  /* =====================================================================
-     SHOP FEEDBACK
-     ===================================================================== */
   V.feedback = { title: 'Customer Shop Feedback', render(el) {
     const u = SLC.currentUser();
     const mine = u ? SLC.feedback().filter(f => f.user === u.username) : [];
@@ -566,9 +539,6 @@ window.VIEWS = (function () {
     };
   } };
 
-  /* =====================================================================
-     HELP & STORE INFO
-     ===================================================================== */
   V.help = { title: 'Help & Store Info', render(el) {
     const S = D.SHOP;
     const q = encodeURIComponent('Sports Life Centre Tanah Merah');
@@ -593,10 +563,6 @@ window.VIEWS = (function () {
     };
   } };
 
-
-  /* =====================================================================
-     MY ACCOUNT (profile, password, PDPA data rights)
-     ===================================================================== */
   V.account = { title: 'My Account', member: true, render(el) {
     const u = SLC.currentUser();
     el.innerHTML = '<div class="row g-4"><div class="col-xl-6"><div class="card2"><h4><i class="fa-solid fa-id-card text-pink me-1"></i> Profile details</h4><form id="acForm" novalidate><div class="row g-3">' +

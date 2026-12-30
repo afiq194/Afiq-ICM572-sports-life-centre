@@ -1,8 +1,7 @@
-/* Sports Life Centre - admin pages: dashboard, inventory, orders, stringing jobs, feedback & polls. */
 (function () {
   const V = window.VIEWS; const D = SLC.D; const esc = SLC.esc;
   const LOW = 5;
-  // Live search box: re-render after the user stops typing, then put the cursor back in the box.
+
   let refocusId = null, searchTimer = null;
   function liveSearch(input, apply, rerender) {
     input.oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { apply(input.value); refocusId = input.id; rerender(); }, 250); };
@@ -20,7 +19,7 @@
     const members = Object.values(users).filter(u => u.role !== 'admin').length;
     const pending = SLC.bookings().filter(b => b.status !== 'Collected').length;
     const open = orders.filter(o => o.status === 'Processing').length;
-    // sales per product
+
     const sold = {}; live.forEach(o => o.lines.forEach(l => { sold[l.name] = (sold[l.name] || 0) + l.qty; }));
     const top = Object.entries(sold).sort((a, b) => b[1] - a[1]).slice(0, 5);
     el.innerHTML = '<div class="row g-3 mb-4">' +
@@ -33,7 +32,6 @@
       '<div class="col-xl-6"><div class="card2"><div class="d-flex justify-content-between"><h4>Latest orders</h4><a href="#admin-orders" class="small">All orders</a></div>' +
       orders.slice(0, 6).map(o => '<div class="d-flex justify-content-between align-items-center py-2 border-bottom small" style="border-color:#f1e5c0!important"><span><b>' + esc(o.id) + '</b><br><span class="text-muted2">' + esc(o.name) + ' · ' + SLC.fmtDateTime(o.createdAt) + '</span></span><span class="text-end">' + SLC.rm(o.total) + '<br>' + UI.statusChip(o.status) + '</span></div>').join('') + '</div></div></div>';
 
-    // chart
     const days = [...Array(7)].map((_, i) => SLC.addDays(today, i - 6));
     const totals = days.map(d => SLC.round2(live.filter(o => SLC.isoDate(new Date(o.createdAt)) === d).reduce((s, o) => s + o.total, 0)));
     if (chart) { chart.destroy(); chart = null; }
@@ -44,7 +42,6 @@
     V._cleanup = () => { if (chart) { chart.destroy(); chart = null; } };
   } };
 
-  /* ---------- inventory ---------- */
   let invFilter = 'all', invQ = '';
   V['admin-inventory'] = { title: 'Inventory Management', admin: true, render(el) {
     const prods = SLC.products();
@@ -101,8 +98,6 @@
     });
   } };
 
-
-  // Add / edit product form (shared)
   function productForm(p, done) {
     const isNew = !p; p = p || { name: '', brand: '', category: 'racket', skill: 'all', price: '', stock: 10, color: '#e8457a', desc: '' };
     const m = UI.modal({ title: isNew ? 'Add product' : 'Edit product', body: '<div class="row g-2"><div class="col-12"><label class="form-label small fw-bold" for="npName">Name</label><input class="form-control" id="npName" maxlength="60" value="' + esc(p.name) + '"></div>' +
@@ -127,7 +122,6 @@
     };
   }
 
-  /* ---------- orders ---------- */
   let ordFilter = 'all', ordQ = '';
   const ORDER_STATUSES = ['Processing', 'Ready for Pickup', 'Shipped', 'Completed', 'Cancelled'];
   V['admin-orders'] = { title: 'Order Management', admin: true, render(el) {
@@ -161,7 +155,6 @@
     };
   } };
 
-  /* ---------- stringing ---------- */
   const JOB_STATUSES = ['Booked', 'In Progress', 'Ready to Collect', 'Collected'];
   V['admin-stringing'] = { title: 'Stringing Jobs', admin: true, render(el) {
     const list = SLC.bookings();
@@ -179,8 +172,6 @@
     });
   } };
 
-
-  /* ---------- members ---------- */
   let memQ = '';
   V['admin-members'] = { title: 'Members', admin: true, render(el) {
     const all = SLC.users(); const orders = SLC.orders();
@@ -200,7 +191,6 @@
     liveSearch(el.querySelector('#memQ'), v => { memQ = v; }, () => V['admin-members'].render(el));
   } };
 
-  /* ---------- feedback & polls ---------- */
   V['admin-feedback'] = { title: 'Feedback & Polls', admin: true, render(el) {
     const fb = SLC.feedback(); const pl = SLC.poll();
     const avg = fb.length ? (fb.reduce((s, f) => s + f.rating, 0) / fb.length).toFixed(1) : '-';

@@ -1,4 +1,3 @@
-/* Terms, PDPA privacy notice and return policy (sample text for this prototype). */
 window.LEGAL = (function () {
   const S = window.SLC_DATA.SHOP;
   const docs = {
