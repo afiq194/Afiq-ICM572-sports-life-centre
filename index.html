@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sports Life Centre - Gamified Badminton Store</title>
+  <meta name="description" content="Gamified e-commerce and loyalty platform for Sports Life Centre, a badminton store in Tanah Merah, Kelantan.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sports Life Centre - Gamified Badminton Store">
+  <meta property="og:description" content="Shop badminton gear, book racket stringing, earn points, unlock badges and play Smash Master. Demo login: jay / 123.">
+  <meta property="og:url" content="https://afiq194.github.io/Afiq-ICM572-sports-life-centre/">
+  <meta property="og:image" content="https://afiq194.github.io/Afiq-ICM572-sports-life-centre/preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:image" content="https://afiq194.github.io/Afiq-ICM572-sports-life-centre/preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="auth-wrap">
+  <section class="auth-hero">
+    <i class="fa-solid fa-feather shuttle-bg" aria-hidden="true"></i>
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-5">
+        <span class="logo-mark"><img src="favicon.svg" alt=""></span>
+        <span class="brand fs-5">SPORTS <b style="color:#ffd1e0">LIFE</b> CENTRE</span>
+      </div>
+      <h1>Level up your<br>badminton game.</h1>
+      <p class="mt-3 mb-4" style="max-width:460px;opacity:.9">Tanah Merah's badminton specialist, now online. Shop authentic gear, book racket stringing, and earn rewards every time you play or shop.</p>
+      <div class="feats">
+        <div class="feat"><i class="fa-solid fa-bag-shopping"></i><div><b>Premium Gear Catalog</b><br><small>Rackets, shoes and shuttles with daily flash sales.</small></div></div>
+        <div class="feat"><i class="fa-solid fa-star"></i><div><b>Points, Coins and Badges</b><br><small>Earn on every purchase and redeem for discounts.</small></div></div>
+        <div class="feat"><i class="fa-solid fa-gamepad"></i><div><b>Smash Master, Trivia and Spin Wheel</b><br><small>Play daily to climb the Sports Life Leaderboard.</small></div></div>
+      </div>
+    </div>
+    <small style="opacity:.75">PT 5678, Jalan Humaira 7, Bandar Baru Tanah Merah, Kelantan</small>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="active" id="tabLogin" role="tab" aria-selected="true">Log In</button>
+        <button type="button" id="tabRegister" role="tab" aria-selected="false">Register</button>
+      </div>
+      <div id="authMsg" class="mb-2" role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <h2 class="h4 mb-1">Welcome back, athlete!</h2>
+        <p class="text-muted2 small mb-3">Log in to collect today's check-in reward.</p>
+        <div class="mb-3">
+          <label class="form-label small fw-bold" for="lgUser">Username</label>
+          <input class="form-control" id="lgUser" autocomplete="username" placeholder="Enter your username" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold" for="lgPass">Password</label>
+          <div class="input-group">
+            <input type="password" class="form-control" id="lgPass" autocomplete="current-password" placeholder="Enter your password" required>
+            <button class="btn btn-soft" type="button" data-eye="lgPass" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <button class="btn btn-pink w-100 py-2" id="loginBtn" type="submit"><i class="fa-solid fa-right-to-bracket me-1"></i> Log In</button>
+        <div class="demo-box mt-3">
+          <b><i class="fa-solid fa-flask me-1"></i>Demo accounts</b><br>
+          Member: <code>jay</code> / <code>123</code> &nbsp;·&nbsp; Admin: <code>admin</code> / <code>admin123</code>
+        </div>
+      </form>
+
+      <form id="registerForm" class="d-none" novalidate>
+        <h2 class="h4 mb-1">Join the club</h2>
+        <p class="text-muted2 small mb-3">Free account. Get <b>100 SLC Coins</b> as a welcome bonus.</p>
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label small fw-bold" for="rgUser">Username</label><input class="form-control" id="rgUser" autocomplete="username" placeholder="e.g. afiq_smash"></div>
+          <div class="col-6"><label class="form-label small fw-bold" for="rgName">Display name</label><input class="form-control" id="rgName" maxlength="30" placeholder="Shown on leaderboard"></div>
+          <div class="col-12"><label class="form-label small fw-bold" for="rgEmail">Email</label><input type="email" class="form-control" id="rgEmail" autocomplete="email" placeholder="you@example.com"></div>
+          <div class="col-12"><label class="form-label small fw-bold" for="rgPhone">Phone <span class="text-muted2 fw-normal">(optional, for order updates)</span></label><input class="form-control" id="rgPhone" autocomplete="tel" placeholder="01X-XXX XXXX"></div>
+          <div class="col-6"><label class="form-label small fw-bold" for="rgPass">Password</label><input type="password" class="form-control" id="rgPass" autocomplete="new-password" placeholder="Min. 6 characters"></div>
+          <div class="col-6"><label class="form-label small fw-bold" for="rgConfirm">Confirm</label><input type="password" class="form-control" id="rgConfirm" autocomplete="new-password" placeholder="Type again"></div>
+        </div>
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" id="rgConsent">
+          <label class="form-check-label small" for="rgConsent">I agree to the <a href="#" data-legal="terms">Terms and Conditions</a> and consent to my data being processed as described in the <a href="#" data-legal="privacy">PDPA Privacy Notice</a>.</label>
+        </div>
+        <div class="form-check mt-1 mb-3">
+          <input class="form-check-input" type="checkbox" id="rgNews">
+          <label class="form-check-label small" for="rgNews">Send me promotions and tournament news (optional).</label>
+        </div>
+        <button class="btn btn-pink w-100 py-2" id="registerBtn" type="submit"><i class="fa-solid fa-user-plus me-1"></i> Create Account</button>
+      </form>
+
+      <div class="text-center my-3 small text-muted2">or</div>
+      <button class="btn btn-soft w-100" id="guestBtn" type="button"><i class="fa-solid fa-store me-1"></i> Browse the shop as a guest</button>
+      <p class="small text-muted2 text-center mt-3 mb-0">
+        <a href="#" data-legal="terms">Terms</a> · <a href="#" data-legal="privacy">Privacy (PDPA)</a> · <a href="#" data-legal="returns">Returns</a>
+      </p>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/legal.js"></script>
+<script>
+(async function () {
+  await SLC.seed();
+  const $ = id => document.getElementById(id);
+  const msg = (text, type) => { $('authMsg').innerHTML = text ? '<div class="alert alert-' + (type || 'danger') + ' py-2 small mb-0">' + text + '</div>' : ''; };
+
+  const params = new URLSearchParams(location.search);
+  if (params.get('auth') === 'required') msg('Please log in first, or continue as a guest.', 'warning');
+  if (params.get('bye')) msg('You have logged out. See you on court!', 'success');
+  if (params.get('deleted')) msg('Your account and personal data have been deleted.', 'success');
+
+  function mode(reg) {
+    $('loginForm').classList.toggle('d-none', reg);
+    $('registerForm').classList.toggle('d-none', !reg);
+    $('tabLogin').classList.toggle('active', !reg); $('tabRegister').classList.toggle('active', reg);
+    $('tabLogin').setAttribute('aria-selected', !reg); $('tabRegister').setAttribute('aria-selected', reg);
+    msg('');
+    (reg ? $('rgUser') : $('lgUser')).focus();
+  }
+  $('tabLogin').onclick = () => mode(false);
+  $('tabRegister').onclick = () => mode(true);
+  if (params.get('mode') === 'register') mode(true);
+
+  document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => {
+    const i = $(b.dataset.eye); const show = i.type === 'password';
+    i.type = show ? 'text' : 'password'; b.innerHTML = '<i class="fa-regular ' + (show ? 'fa-eye-slash' : 'fa-eye') + '"></i>';
+  });
+
+  $('loginForm').onsubmit = async e => {
+    e.preventDefault();
+    if (!$('lgUser').value.trim() || !$('lgPass').value) return msg('Please enter your username and password.');
+    $('loginBtn').disabled = true;
+    const r = await SLC.login($('lgUser').value, $('lgPass').value);
+    $('loginBtn').disabled = false;
+    if (!r.ok) { $('lgPass').value = ''; return msg(r.msg); }
+    location.href = r.user.role === 'admin' ? 'app.html#admin' : 'app.html#quest';
+  };
+  $('registerForm').onsubmit = async e => {
+    e.preventDefault();
+    $('registerBtn').disabled = true;
+    const r = await SLC.register({ username: $('rgUser').value, name: $('rgName').value, email: $('rgEmail').value, phone: $('rgPhone').value,
+      password: $('rgPass').value, confirm: $('rgConfirm').value, consent: $('rgConsent').checked, newsletter: $('rgNews').checked });
+    $('registerBtn').disabled = false;
+    if (!r.ok) return msg(r.msg);
+    sessionStorage.setItem('slc_flash', 'welcome');
+    location.href = 'app.html#quest';
+  };
+  $('guestBtn').onclick = () => { SLC.startSession(null); location.href = 'app.html#shop'; };
+})();
+</script>
+</body>
+</html>
